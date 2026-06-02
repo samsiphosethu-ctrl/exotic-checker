@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Is It Actually Exotic? | Mood</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+ 
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+ 
+.ec-wrap {
+  background: #1B3A2F;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+ 
+.ec-card {
+  background: #ffffff;
+  border-radius: 20px;
+  max-width: 480px;
+  width: 100%;
+  padding: 36px 32px 32px;
+  text-align: center;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+}
+ 
+/* ── PROGRESS BAR ── */
+.ec-progress-track {
+  background: #eef0ee;
+  border-radius: 99px;
+  height: 6px;
+  margin-bottom: 28px;
+  overflow: hidden;
+}
+ 
+.ec-progress-fill {
+  background: #1B3A2F;
+  border-radius: 99px;
+  height: 100%;
+  width: 0%;
+  transition: width 0.45s cubic-bezier(.4,0,.2,1);
+}
+ 
+/* ── STEP LABEL ── */
+.ec-step-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #8aaa96;
+  margin-bottom: 10px;
+}
+ 
+/* ── QUESTION ── */
+.ec-question {
+  font-size: clamp(17px, 4vw, 20px);
+  font-weight: 700;
+  color: #1B3A2F;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  min-height: 56px;
+  transition: opacity 0.2s;
+}
+ 
+.ec-hint {
+  font-size: 13px;
+  color: #7a8f84;
+  margin-bottom: 28px;
+  line-height: 1.5;
+  min-height: 40px;
+}
+ 
+/* ── BUTTONS ── */
+.ec-btn-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+ 
+.ec-btn {
+  flex: 1;
+  max-width: 180px;
+  padding: 15px 12px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+ 
+.ec-btn:active {
+  transform: scale(0.96);
+}
+ 
+.ec-btn-yes {
+  background: #1B3A2F;
+  color: #ffffff;
+}
+ 
+.ec-btn-yes:hover {
+  background: #24503f;
+  box-shadow: 0 4px 16px rgba(27,58,47,0.28);
+}
+ 
+.ec-btn-no {
+  background: #f4f6f4;
+  color: #1B3A2F;
+  border-color: #d4ddd7;
+}
+ 
+.ec-btn-no:hover {
+  background: #e8ede9;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+ 
+/* ── RESULT ── */
+.ec-result {
+  display: none;
+}
+ 
+.ec-result-icon {
+  font-size: 52px;
+  margin-bottom: 14px;
+  line-height: 1;
+}
+ 
+.ec-result-headline {
+  font-size: clamp(20px, 5vw, 26px);
+  font-weight: 800;
+  color: #1B3A2F;
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+ 
+.ec-result-sub {
+  font-size: 14px;
+  color: #5a6e63;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+ 
+.ec-score-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 26px;
+  flex-wrap: wrap;
+}
+ 
+.ec-score-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+ 
+.ec-dot-yes {
+  background: #1B3A2F;
+  color: #fff;
+}
+ 
+.ec-dot-no {
+  background: #f0ebe6;
+  color: #9b8f87;
+}
+ 
+.ec-btn-reset {
+  background: #1B3A2F;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 15px 32px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  max-width: 280px;
+  transition: background 0.15s, transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+ 
+.ec-btn-reset:hover {
+  background: #24503f;
+}
+ 
+.ec-btn-reset:active {
+  transform: scale(0.97);
+}
+ 
+/* ── BRAND FOOTER ── */
+.ec-brand {
+  margin-top: 22px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #b0c0b8;
+}
+ 
+/* ── FADE TRANSITION ── */
+.ec-fade-out {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s;
+}
+ 
+.ec-fade-in {
+  opacity: 1;
+  transition: opacity 0.25s 0.1s;
+}
+</style>
+</head>
+<body>
+ 
+<div class="ec-wrap">
+  <div class="ec-card">
+ 
+    <!-- PROGRESS -->
+    <div class="ec-progress-track">
+      <div class="ec-progress-fill" id="ecProgress"></div>
+    </div>
+ 
+    <!-- QUESTION SCREEN -->
+    <div id="ecQuestionScreen">
+      <p class="ec-step-label" id="ecStepLabel">Check 1 of 4</p>
+      <p class="ec-question" id="ecQuestion"></p>
+      <p class="ec-hint" id="ecHint"></p>
+      <div class="ec-btn-row">
+        <button class="ec-btn ec-btn-yes" onclick="answer(true)">Yes ✓</button>
+        <button class="ec-btn ec-btn-no"  onclick="answer(false)">No ✗</button>
+      </div>
+    </div>
+ 
+    <!-- RESULT SCREEN -->
+    <div class="ec-result" id="ecResult">
+      <div class="ec-result-icon" id="ecResultIcon"></div>
+      <p class="ec-result-headline" id="ecResultHeadline"></p>
+      <p class="ec-result-sub" id="ecResultSub"></p>
+      <div class="ec-score-row" id="ecScoreDots"></div>
+      <button class="ec-btn-reset" onclick="reset()">Check Another Strain</button>
+    </div>
+ 
+    <p class="ec-brand">Mood Cannabis</p>
+ 
+  </div>
+</div>
+ 
+<script>
+var questions = [
+  {
+    q: "Can the seller name the breeder and the specific cut?",
+    hint: "Documented lineage: breeder, cross, and phenotype designation. That is the baseline for any exotic claim."
+  },
+  {
+    q: "Is there a batch-specific COA with a QR code or direct lab link?",
+    hint: "A real COA is matched to this exact batch and harvest window, not recycled from a previous run."
+  },
+  {
+    q: "Does the COA list individual terpenes by percentage?",
+    hint: "Total cannabinoids only? That tells you nothing about aroma or flavour complexity. You need the full terpene panel."
+  },
+  {
+    q: "Does the visual check hold up: frost, vivid colour, and clean hand-trim?",
+    hint: "Heavy trichome coverage, vivid colour expression, and intentional bud structure. Flat sides mean machine trim."
+  }
+];
+ 
+var answers = [];
+var current = 0;
+ 
+var results = [
+  {
+    icon: "🌿",
+    headline: "The Real Deal",
+    sub: "Four out of four. This one checks every box: documented genetics, a clean COA, a full terpene panel, and the visual profile to back it up. That is what exotic actually looks like."
+  },
+  {
+    icon: "🔍",
+    headline: "Mostly There",
+    sub: "Three checks passed. Strong product, but one gap in the documentation. Push for the missing piece before you commit to the exotic label."
+  },
+  {
+    icon: "⚠️",
+    headline: "Proceed with Caution",
+    sub: "Two checks passed. The marketing might be outrunning the evidence here. A well-documented regular strain is a better buy than an unverified exotic at a premium price."
+  },
+  {
+    icon: "❌",
+    headline: "Not Exotic. Just Priced That Way.",
+    sub: "One or zero checks passed. The label is doing more work than the product. Exotic is a characteristic claim, not a tier label. This one has not earned it yet."
+  }
+];
+ 
+function getResultIndex(score) {
+  if (score === 4) return 0;
+  if (score === 3) return 1;
+  if (score === 2) return 2;
+  return 3;
+}
+ 
+function render() {
+  var qs = document.getElementById('ecQuestionScreen');
+  var progress = (current / questions.length) * 100;
+  document.getElementById('ecProgress').style.width = progress + '%';
+  document.getElementById('ecStepLabel').textContent = 'Check ' + (current + 1) + ' of ' + questions.length;
+ 
+  qs.classList.add('ec-fade-out');
+  setTimeout(function() {
+    document.getElementById('ecQuestion').textContent = questions[current].q;
+    document.getElementById('ecHint').textContent    = questions[current].hint;
+    qs.classList.remove('ec-fade-out');
+    qs.classList.add('ec-fade-in');
+    setTimeout(function() { qs.classList.remove('ec-fade-in'); }, 350);
+  }, 180);
+}
+ 
+function answer(yes) {
+  answers.push(yes);
+  current++;
+ 
+  if (current < questions.length) {
+    render();
+  } else {
+    showResult();
+  }
+}
+ 
+function showResult() {
+  var score = answers.filter(function(a){ return a; }).length;
+  var idx   = getResultIndex(score);
+  var r     = results[idx];
+ 
+  document.getElementById('ecProgress').style.width = '100%';
+ 
+  // Build score dots
+  var dotsHtml = '';
+  for (var i = 0; i < answers.length; i++) {
+    var cls = answers[i] ? 'ec-score-dot ec-dot-yes' : 'ec-score-dot ec-dot-no';
+    var sym = answers[i] ? '✓' : '✗';
+    dotsHtml += '<div class="' + cls + '">' + sym + '</div>';
+  }
+ 
+  document.getElementById('ecResultIcon').textContent     = r.icon;
+  document.getElementById('ecResultHeadline').textContent = r.headline;
+  document.getElementById('ecResultSub').textContent      = r.sub;
+  document.getElementById('ecScoreDots').innerHTML        = dotsHtml;
+ 
+  var qs = document.getElementById('ecQuestionScreen');
+  var rs = document.getElementById('ecResult');
+ 
+  qs.classList.add('ec-fade-out');
+  setTimeout(function() {
+    qs.style.display = 'none';
+    rs.style.display = 'block';
+    rs.classList.add('ec-fade-out');
+    setTimeout(function() {
+      rs.classList.remove('ec-fade-out');
+      rs.classList.add('ec-fade-in');
+      setTimeout(function() { rs.classList.remove('ec-fade-in'); }, 350);
+    }, 30);
+  }, 200);
+}
+ 
+function reset() {
+  answers  = [];
+  current  = 0;
+ 
+  var rs = document.getElementById('ecResult');
+  var qs = document.getElementById('ecQuestionScreen');
+ 
+  rs.classList.add('ec-fade-out');
+  setTimeout(function() {
+    rs.style.display  = 'none';
+    rs.classList.remove('ec-fade-out');
+    qs.style.display  = 'block';
+    document.getElementById('ecProgress').style.width = '0%';
+    render();
+  }, 200);
+}
+ 
+// Init
+render();
+</script>
+ 
+</body>
+</html>
